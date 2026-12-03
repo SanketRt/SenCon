@@ -23,6 +23,17 @@ python linkedin_xray_finder.py --demo
 python scholar_senior_finder.py --demo
 ```
 
+## No API keys: use it as a Claude skill
+
+[`skills/senior-finder`](skills/senior-finder) runs the LinkedIn search inside Claude. Claude's own web search replaces Serper, and the skill keeps the app's query format and scoring. It works on a Claude Pro plan, with no keys.
+
+- **Claude Code:** `cp -r skills/senior-finder ~/.claude/skills/`
+- **claude.ai:** zip the `senior-finder` folder and upload it under Settings → Capabilities → Skills. Code execution must be turned on.
+
+Then ask, for example: *"Find IIT Delhi alumni working in machine learning in India."*
+
+The skill doesn't cover the Scholars tab, because OpenAlex needs a key.
+
 ## Notes
 
 - The Network tab only finds public profiles that Google has indexed, so some people will be missing and some snippets may be out of date.
