@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Index — find seniors in your field</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,900&family=Hanken+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3eee2; --paper-2:#ece4d2; --ink:#211d17; --ink-soft:#5d564a;
+    --rust:#a8431e; --rust-deep:#7d2f12; --line:#cabd9f; --card:#faf6ec;
+    --good:#3f6b3a; --gold:#9a7322;
+    --display:"Fraunces",Georgia,serif; --body:"Hanken Grotesk",system-ui,sans-serif;
+    --mono:"Space Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--body);
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle at 1px 1px, rgba(33,29,23,.05) 1px, transparent 0);
+    background-size:22px 22px;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:48px 28px 96px}
+
+  /* ---- masthead ---- */
+  header{border-bottom:2px solid var(--ink); padding-bottom:18px; margin-bottom:8px}
+  .kicker{font-family:var(--mono); font-size:11px; letter-spacing:.32em; text-transform:uppercase;
+    color:var(--rust); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px}
+  h1{font-family:var(--display); font-weight:900; font-size:clamp(40px,7vw,76px); line-height:.95;
+    margin:.18em 0 .12em; letter-spacing:-.02em; font-optical-sizing:auto}
+  h1 em{font-style:italic; font-weight:500; color:var(--rust)}
+  .lede{font-family:var(--display); font-style:italic; font-size:clamp(15px,2vw,19px);
+    color:var(--ink-soft); max-width:60ch; font-weight:400}
+
+  /* ---- tabs (index-card style) ---- */
+  .tabs{display:flex; gap:6px; margin:30px 0 0}
+  .tab{font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    background:var(--paper-2); border:1.5px solid var(--line); border-bottom:none;
+    padding:11px 18px; border-radius:8px 8px 0 0; cursor:pointer; color:var(--ink-soft);
+    transition:.18s; position:relative; top:2px}
+  .tab[aria-selected="true"]{background:var(--card); color:var(--ink); border-color:var(--ink);
+    top:0; font-weight:700}
+  .tab .n{color:var(--rust); margin-right:7px}
+
+  /* ---- panel ---- */
+  .panel{background:var(--card); border:1.5px solid var(--ink); border-radius:0 10px 10px 10px;
+    padding:26px 26px 30px}
+  .panel h2{font-family:var(--display); font-weight:600; font-size:21px; margin:0 0 4px}
+  .panel .sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 22px; max-width:64ch}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px 20px}
+  .field{display:flex; flex-direction:column; gap:6px}
+  .field.full{grid-column:1 / -1}
+  label{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--ink-soft)}
+  label .req{color:var(--rust)}
+  input{font-family:var(--body); font-size:15px; color:var(--ink); background:var(--paper);
+    border:1.5px solid var(--line); border-radius:7px; padding:11px 13px; transition:.15s}
+  input:focus{outline:none; border-color:var(--rust); background:#fff;
+    box-shadow:0 0 0 3px rgba(168,67,30,.12)}
+  .hint{font-size:11.5px; color:var(--ink-soft); font-style:italic; font-family:var(--display)}
+
+  .actions{display:flex; align-items:center; gap:18px; margin-top:24px}
+  button.go{font-family:var(--mono); font-weight:700; font-size:13px; letter-spacing:.06em;
+    text-transform:uppercase; background:var(--ink); color:var(--paper); border:none;
+    padding:14px 28px; border-radius:8px; cursor:pointer; transition:.18s}
+  button.go:hover{background:var(--rust)}
+  button.go:disabled{opacity:.45; cursor:wait}
+  .note{font-size:12px; color:var(--ink-soft)}
+  .note.warn{color:var(--rust-deep)}
+
+  /* ---- results ---- */
+  .results{margin-top:34px}
+  .results-head{display:flex; justify-content:space-between; align-items:baseline;
+    border-bottom:1.5px solid var(--ink); padding-bottom:8px; margin-bottom:4px}
+  .results-head h3{font-family:var(--display); font-weight:600; font-size:18px; margin:0}
+  .results-head .meta{font-family:var(--mono); font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--ink-soft)}
+
+  .row{display:grid; grid-template-columns:34px 1fr auto; gap:16px; align-items:start;
+    padding:16px 4px; border-bottom:1px solid var(--line);
+    opacity:0; transform:translateY(8px); animation:rise .5s ease forwards}
+  @keyframes rise{to{opacity:1; transform:none}}
+  .rank{font-family:var(--display); font-weight:500; font-size:20px; color:var(--rust); line-height:1.4}
+  .who .name{font-family:var(--display); font-weight:600; font-size:18px; letter-spacing:-.01em}
+  .who .name a{color:var(--ink); text-decoration:none; border-bottom:1.5px solid transparent}
+  .who .name a:hover{border-color:var(--rust); color:var(--rust)}
+  .who .line{font-size:13.5px; color:var(--ink-soft); margin-top:2px}
+  .who .snip{font-size:12.5px; color:var(--ink-soft); margin-top:5px; font-family:var(--display);
+    font-style:italic}
+  .tags{margin-top:7px; display:flex; flex-wrap:wrap; gap:5px}
+  .tag{font-family:var(--mono); font-size:10px; letter-spacing:.04em; background:var(--paper-2);
+    border:1px solid var(--line); border-radius:20px; padding:2px 9px; color:var(--ink-soft)}
+  .tag.alum{background:#f0e6cf; color:var(--gold); border-color:#d9c189}
+  .stat{font-family:var(--mono); text-align:right; min-width:120px}
+  .stat .score{font-size:22px; font-weight:700; color:var(--ink)}
+  .stat .score-l{font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft)}
+  .stat .mini{font-size:11px; color:var(--ink-soft); margin-top:6px; line-height:1.7}
+  .stat .mini b{color:var(--ink); font-weight:700}
+
+  .state{text-align:center; padding:54px 20px; color:var(--ink-soft)}
+  .state .big{font-family:var(--display); font-style:italic; font-size:19px; color:var(--ink)}
+  .spinner{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--rust);
+    border-radius:50%; margin:0 auto 16px; animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .err{background:#f6e2d8; border:1.5px solid var(--rust); border-radius:8px; padding:14px 16px;
+    color:var(--rust-deep); font-size:14px; margin-top:24px}
+  footer{margin-top:54px; font-size:12px; color:var(--ink-soft); font-family:var(--mono);
+    letter-spacing:.04em; border-top:1px solid var(--line); padding-top:16px}
+  @media(max-width:680px){ .grid{grid-template-columns:1fr} .row{grid-template-columns:26px 1fr}
+    .stat{grid-column:2; text-align:left; margin-top:8px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker"><span>A Quiet Index of People Worth Knowing</span><span>Est. 2026 · No. I</span></div>
+    <h1>The <em>Index</em></h1>
+    <p class="lede">Find seniors and alumni in your field — by what they study and how far ahead they are — without combing through profiles by hand.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <div class="tab" role="tab" aria-selected="true" data-mode="scholars"><span class="n">01</span>Scholars</div>
+    <div class="tab" role="tab" aria-selected="false" data-mode="linkedin"><span class="n">02</span>The Network</div>
+  </div>
+
+  <!-- SCHOLARS -->
+  <section class="panel" id="panel-scholars">
+    <h2>Scholars — via OpenAlex</h2>
+    <p class="sub">Surfaces researchers (grad students and up) who published under your target universities in your topics. Free, deep data; naturally catches alumni who've since moved on.</p>
+    <div class="grid">
+      <div class="field full">
+        <label>Universities <span class="req">*</span></label>
+        <input id="s-uni" placeholder="Stanford University, Massachusetts Institute of Technology">
+        <span class="hint">comma-separated; full names work best</span>
+      </div>
+      <div class="field full">
+        <label>Your domain / topics</label>
+        <input id="s-top" placeholder="natural language processing, machine learning">
+        <span class="hint">the “same major” signal</span>
+      </div>
+      <div class="field">
+        <label>Since year</label>
+        <input id="s-year" type="number" placeholder="2016">
+      </div>
+      <div class="field">
+        <label>Works scanned / school</label>
+        <input id="s-max" type="number" placeholder="400" value="400">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="go" data-run="scholars">Search the index</button>
+      <span class="note" id="s-note"></span>
+    </div>
+  </section>
+
+  <!-- LINKEDIN -->
+  <section class="panel" id="panel-linkedin" hidden>
+    <h2>The Network — public profiles via Google</h2>
+    <p class="sub">X-ray search of LinkedIn's public profiles through a search API — catches industry people, not just researchers. Returns name, headline & a ranked shortlist; you click through to connect.</p>
+    <div class="grid">
+      <div class="field full">
+        <label>Universities <span class="req">*</span></label>
+        <input id="l-uni" placeholder="Stanford University, UC Berkeley">
+        <span class="hint">comma-separated</span>
+      </div>
+      <div class="field full">
+        <label>Your major / keywords</label>
+        <input id="l-major" placeholder="computer science, machine learning">
+      </div>
+      <div class="field">
+        <label>Seniority terms</label>
+        <input id="l-sen" value="senior, lead, principal, staff, head, director, PhD">
+      </div>
+      <div class="field">
+        <label>Location (optional)</label>
+        <input id="l-loc" placeholder="United States">
+      </div>
+      <div class="field">
+        <label>Pages / school</label>
+        <input id="l-pages" type="number" value="2">
+        <span class="hint">~1 search credit each</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="go" data-run="linkedin">Search the network</button>
+      <span class="note" id="l-note"></span>
+    </div>
+  </section>
+
+  <div id="err" class="err" hidden></div>
+
+  <section class="results" id="results" hidden>
+    <div class="results-head">
+      <h3 id="r-title">Findings</h3>
+      <span class="meta" id="r-meta"></span>
+    </div>
+    <div id="rows"></div>
+  </section>
+
+  <footer>Built on OpenAlex (CC0) & a SERP API · No LinkedIn scraping · Keys stay on the server</footer>
+</div>
+
+<script>
+  const CONFIG = { openalex: {{ 'true' if has_openalex else 'false' }},
+                   serper:   {{ 'true' if has_serper else 'false' }} };
+
+  // provider warnings up front
+  if(!CONFIG.openalex) setNote('s-note','OPENALEX_API_KEY not set on server — see README.','warn');
+  if(!CONFIG.serper)   setNote('l-note','SERPER_API_KEY not set on server — see README.','warn');
+  function setNote(id,msg,cls){const e=document.getElementById(id);e.textContent=msg;e.className='note'+(cls?' '+cls:'');}
+
+  // tab switching
+  const tabs=[...document.querySelectorAll('.tab')];
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(x=>x.setAttribute('aria-selected', x===t));
+    document.getElementById('panel-scholars').hidden = t.dataset.mode!=='scholars';
+    document.getElementById('panel-linkedin').hidden = t.dataset.mode!=='linkedin';
+  }));
+
+  // run search
+  document.querySelectorAll('button[data-run]').forEach(btn=>{
+    btn.addEventListener('click',()=>run(btn.dataset.run, btn));
+  });
+
+  const $=id=>document.getElementById(id);
+  function val(id){return ($(id).value||'').trim();}
+
+  async function run(mode, btn){
+    const err=$('err'); err.hidden=true;
+    const payload = mode==='scholars'
+      ? {institutions:val('s-uni'), topics:val('s-top'), from_year:val('s-year'), max_works:val('s-max')}
+      : {universities:val('l-uni'), major:val('l-major'), seniority:val('l-sen'),
+         location:val('l-loc'), pages:val('l-pages')};
+    const need = mode==='scholars' ? payload.institutions : payload.universities;
+    if(!need){ showErr('Please enter at least one university.'); return; }
+
+    btn.disabled=true; btn.textContent='Searching…';
+    showState('<div class="spinner"></div><div class="big">Combing the archives…</div>'
+      + '<div style="margin-top:6px;font-size:13px">This can take a moment for large searches.</div>');
+
+    try{
+      const res = await fetch('/api/'+mode, {method:'POST',
+        headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+      const data = await res.json();
+      if(!res.ok){ showErr(data.error||('Request failed ('+res.status+')')); clearResults(); return; }
+      render(mode, data);
+    }catch(e){ showErr('Network error: '+e.message); clearResults(); }
+    finally{ btn.disabled=false; btn.textContent = mode==='scholars'?'Search the index':'Search the network'; }
+  }
+
+  function showErr(m){const e=$('err'); e.textContent=m; e.hidden=false;}
+  function showState(html){const r=$('results'); r.hidden=false; $('r-title').textContent='Findings';
+    $('r-meta').textContent=''; $('rows').innerHTML='<div class="state">'+html+'</div>';}
+  function clearResults(){$('results').hidden=true;}
+
+  function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+  function render(mode, data){
+    $('results').hidden=false;
+    $('r-title').textContent = mode==='scholars' ? 'Scholars found' : 'Profiles found';
+    $('r-meta').textContent = data.count + ' results · top ' + Math.min(data.count,50) + ' shown';
+    const rows=$('rows'); rows.innerHTML='';
+    const list=(data.results||[]).slice(0,50);
+    if(!list.length){ showState('<div class="big">No matches.</div>'
+      + '<div style="margin-top:6px;font-size:13px">Try fewer/broader keywords or another university spelling.</div>'); return; }
+
+    list.forEach((r,i)=>{
+      const el=document.createElement('div'); el.className='row';
+      el.style.animationDelay=(i*0.035)+'s';
+      el.innerHTML = mode==='scholars' ? scholarRow(r,i) : linkedinRow(r,i);
+      rows.appendChild(el);
+    });
+  }
+
+  function scholarRow(r,i){
+    const alum = r.is_alumni ? '<span class="tag alum">alumnus · moved on</span>' : '';
+    const topics=(r.topic_names||[]).slice(0,3).map(t=>'<span class="tag">'+esc(t)+'</span>').join('');
+    const nm = '<a href="https://openalex.org/'+esc(r.id)+'" target="_blank" rel="noopener">'+esc(r.name)+'</a>';
+    const orcid = r.orcid ? ' · <a href="'+esc(r.orcid)+'" target="_blank" rel="noopener" style="color:var(--ink-soft)">ORCID</a>' : '';
+    return `
+      <div class="rank">${i+1}</div>
+      <div class="who">
+        <div class="name">${nm}</div>
+        <div class="line">${esc(r.current_institution||'—')}${orcid}</div>
+        <div class="tags">${alum}${topics}</div>
+      </div>
+      <div class="stat">
+        <div class="score">${r.combined_score??0}</div>
+        <div class="score-l">match score</div>
+        <div class="mini">h-index <b>${r.h_index??0}</b> · cites <b>${r.cited_by_count??0}</b><br>
+          papers <b>${r.matched_papers??0}</b> · last-author <b>${r.last_author_count??0}</b></div>
+      </div>`;
+  }
+
+  function linkedinRow(r,i){
+    const m='matched: '+['major '+(r.major_match||0),'uni '+(r.uni_match||0),'sr '+(r.seniority_match||0)].join(' · ');
+    const nm = r.url ? '<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.name)+'</a>' : esc(r.name);
+    return `
+      <div class="rank">${i+1}</div>
+      <div class="who">
+        <div class="name">${nm}</div>
+        <div class="line">${esc(r.headline||'')}</div>
+        ${r.snippet?'<div class="snip">'+esc(r.snippet)+'</div>':''}
+      </div>
+      <div class="stat">
+        <div class="score">${r.score??0}</div>
+        <div class="score-l">match score</div>
+        <div class="mini">${esc(m)}</div>
+      </div>`;
+  }
+</script>
+</body>
+</html>
