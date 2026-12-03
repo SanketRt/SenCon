@@ -1,40 +1,29 @@
-# The Index — find seniors & alumni in your field
+# SenCon — find seniors & alumni in your field
 
-A small web app over two complementary, **LinkedIn-scraping-free** finders:
+A small Flask app with two finders. Neither scrapes LinkedIn.
 
-| Tab | Source | Good for | Cost |
-|-----|--------|----------|------|
-| **Scholars** | OpenAlex | Researchers (grad students → professors), deep data, alumni detection | Free key |
-| **The Network** | Google via Serper SERP API | Industry people on LinkedIn public profiles | 2,500 free, then ~$0.30–1/1k |
+- **Scholars:** finds researchers and alumni through [OpenAlex](https://openalex.org). Needs a free key.
+- **Network:** finds public LinkedIn profiles through Google, using the [Serper](https://serper.dev) API (2,500 free searches), and ranks them by domain and seniority.
 
-Your API keys live in the server's environment and never reach the browser.
-
-## Setup
+## Run
 
 ```bash
-cd webapp
-python -m venv .venv && source .venv/bin/activate      # optional
 pip install -r requirements.txt
+export OPENALEX_API_KEY=...   # https://openalex.org/settings/api
+export SERPER_API_KEY=...     # https://serper.dev (Network tab only)
+python app.py                 # http://localhost:5000
 ```
 
-Get the (free) keys:
-- OpenAlex — make an account at https://openalex.org, copy the key from https://openalex.org/settings/api
-- Serper — sign up at https://serper.dev
+API keys stay on the server and never reach the browser.
+
+Each finder also runs on its own from the command line. Use `--demo` to test it offline without a key:
 
 ```bash
-export OPENALEX_API_KEY=your_openalex_key
-export SERPER_API_KEY=your_serper_key      # only needed for the Network tab
-python app.py
+python linkedin_xray_finder.py --demo
+python scholar_senior_finder.py --demo
 ```
 
-Open http://localhost:5000. (If a key is missing, that tab still loads and tells you what to set.)
+## Notes
 
-## Files
-- `app.py` — Flask backend; wraps the two modules, holds keys, exposes `/api/scholars` and `/api/linkedin`.
-- `templates/index.html` — the single-page frontend.
-- `scholar_senior_finder.py` / `linkedin_xray_finder.py` — the core logic (also runnable as CLIs; `--demo` works offline).
-
-## Notes & limits
-- The Network tab only sees **public** LinkedIn profiles Google has indexed, so coverage is partial and snippets can be stale — treat it as a ranked shortlist, then click through to connect.
-- Serper scrapes Google (against Google's ToS, under established legal precedent); you never touch LinkedIn's servers.
-- `debug=True` is for local use only — turn it off before deploying anywhere public, and put the app behind a real WSGI server (e.g. gunicorn).
+- The Network tab only finds public profiles that Google has indexed, so some people will be missing and some snippets may be out of date.
+- `app.py` runs with `debug=True`, which is for local use only. To deploy it, turn debug off and run the app under gunicorn or a similar server.
